@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Channels - AutoClip</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .status-badge { @apply px-2 py-1 rounded-full text-xs font-medium; }
+        .status-enabled { @apply bg-green-100 text-green-800; }
+        .status-disabled { @apply bg-gray-100 text-gray-800; }
+        .card { @apply bg-white rounded-xl shadow-sm border border-gray-100; }
+        .btn { @apply px-4 py-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2; }
+        .btn-primary { @apply bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500; }
+        .btn-secondary { @apply bg-gray-100 text-gray-700 hover:bg-gray-200 focus:ring-gray-500; }
+        .btn-danger { @apply bg-red-600 text-white hover:bg-red-700 focus:ring-red-500; }
+        .input { @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent; }
+        .sidebar-link { @apply flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors; }
+        .sidebar-link.active { @apply bg-blue-50 text-blue-700 font-medium; }
+        .checkbox { @apply w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col">
+            <div class="p-6 border-b border-gray-200">
+                <h1 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                    AutoClip
+                </h1>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <a href="/" class="sidebar-link" hx-get="/" hx-target="#main-content" hx-push-url="true">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="/jobs" class="sidebar-link" hx-get="/jobs" hx-target="#main-content" hx-push-url="true">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    Jobs
+                </a>
+                <a href="/channels" class="sidebar-link active" hx-get="/channels" hx-target="#main-content" hx-push-url="true">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                    Channels
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="flex-1 overflow-auto">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Monitored Channels</h2>
+                        <p class="text-gray-500 mt-1">Manage YouTube channels for automatic processing</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="document.getElementById('add-channel-modal').showModal()">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        Add Channel
+                    </button>
+                </div>
+
+                <!-- Trigger Check Button -->
+                <div class="mb-6">
+                    <button class="btn btn-secondary" hx-post="/api/channels/check" hx-target="#check-result" hx-swap="innerHTML">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Check Channels Now
+                    </button>
+                    <div id="check-result" class="mt-2 text-sm text-gray-500"></div>
+                </div>
+
+                <!-- Channels List -->
+                <div class="card" id="channels-list">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="text-left text-sm text-gray-500 border-b border-gray-100">
+                                    <th class="pb-3 font-medium w-8"></th>
+                                    <th class="pb-3 font-medium">Channel</th>
+                                    <th class="pb-3 font-medium">ID</th>
+                                    <th class="pb-3 font-medium">Status</th>
+                                    <th class="pb-3 font-medium">Max/Run</th>
+                                    <th class="pb-3 font-medium">Duration Range</th>
+                                    <th class="pb-3 font-medium">Platforms</th>
+                                    <th class="pb-3 font-medium">Priority</th>
+                                    <th class="pb-3 font-medium">Last Checked</th>
+                                    <th class="pb-3 font-medium">Videos Processed</th>
+                                    <th class="pb-3 font-medium">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for channel in channels %}
+                                <tr class="border-b border-gray-100 hover:bg-gray-50" id="channel-{{ channel.channel_id }}">
+                                    <td class="py-4">
+                                        <input type="checkbox" class="checkbox" 
+                                               {% if channel.enabled %}checked{% endif %}
+                                               onchange="toggleChannel('{{ channel.channel_id }}', this.checked)">
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-medium text-gray-900">{{ channel.channel_name or 'Unknown' }}</div>
+                                        {% if channel.channel_url %}
+                                        <a href="{{ channel.channel_url }}" target="_blank" class="text-xs text-blue-600 hover:underline">Open</a>
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-4 font-mono text-sm text-gray-500">{{ channel.channel_id }}</td>
+                                    <td class="py-4">
+                                        <span class="status-badge {% if channel.enabled %}status-enabled{% else %}status-disabled{% endif %}">
+                                            {% if channel.enabled %}Enabled{% else %}Disabled{% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="py-4 text-center">{{ channel.max_videos_per_run }}</td>
+                                    <td class="py-4 text-center text-sm text-gray-500">
+                                        {{ channel.min_duration_seconds }}s - {{ channel.max_duration_seconds }}s
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="flex flex-wrap gap-1">
+                                            {% for platform in channel.target_platforms %}
+                                            <span class="px-2 py-0.5 text-xs bg-gray-100 rounded">{{ platform }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                    <td class="py-4 text-center">{{ channel.priority }}</td>
+                                    <td class="py-4 text-sm text-gray-500">
+                                        {% if channel.last_checked %}
+                                        {{ channel.last_checked.strftime('%m/%d %H:%M') }}
+                                        {% else %}
+                                        Never
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-4 text-center font-medium">{{ channel.videos_processed }}</td>
+                                    <td class="py-4">
+                                        <div class="flex items-center gap-2">
+                                            <button class="btn btn-secondary text-xs px-2 py-1"
+                                                    hx-get="/api/channels/{{ channel.channel_id }}"
+                                                    hx-target="#edit-channel-modal"
+                                                    hx-swap="innerHTML">
+                                                Edit
+                                            </button>
+                                            <button class="btn btn-danger text-xs px-2 py-1"
+                                                    hx-delete="/api/channels/{{ channel.channel_id }}"
+                                                    hx-target="#channel-{{ channel.channel_id }}"
+                                                    hx-swap="outerHTML"
+                                                    hx-confirm="Remove this channel?">
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    {% if not channels %}
+                    <div class="p-12 text-center">
+                        <svg class="w-16 h-16 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                        </svg>
+                        <p class="mt-4 text-gray-500">No channels configured</p>
+                        <p class="text-sm text-gray-400 mt-1">Add a YouTube channel to start monitoring</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Channel Modal -->
+    <dialog id="add-channel-modal" class="modal">
+        <div class="modal-box max-w-lg">
+            <h3 class="font-bold text-lg mb-4">Add YouTube Channel</h3>
+            <form hx-post="/api/channels" hx-target="#add-channel-modal" hx-swap="outerHTML" hx-on::after-request="this.closest('dialog').close()">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Channel ID *</label>
+                    <input type="text" name="channel_id" class="input" placeholder="UC_x5XG1OV2P6uZZ5FSM9Ttw" required>
+                    <p class="text-xs text-gray-500 mt-1">Found in channel URL: youtube.com/channel/UC_x5XG1OV2P6uZZ5FSM9Ttw</p>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Channel Name</label>
+                    <input type="text" name="channel_name" class="input" placeholder="Google Developers">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Channel URL</label>
+                    <input type="url" name="channel_url" class="input" placeholder="https://www.youtube.com/@GoogleDevelopers">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Target Platforms</label>
+                    <div class="flex flex-wrap gap-2">
+                        {% for p in platforms %}
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="target_platforms" value="{{ p }}" {% if p == 'youtube_shorts' %}checked{% endif %} class="checkbox">
+                            <span class="text-sm">{{ p }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max Videos/Run</label>
+                        <input type="number" name="max_videos_per_run" value="3" class="input" min="1" max="10">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                        <input type="number" name="priority" value="100" class="input" min="1" max="1000">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Min Duration (s)</label>
+                        <input type="number" name="min_duration_seconds" value="60" class="input" min="10">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max Duration (s)</label>
+                        <input type="number" name="max_duration_seconds" value="600" class="input" max="7200">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Custom Tags (comma-separated)</label>
+                    <input type="text" name="custom_tags" class="input" placeholder="tech, tutorial, review">
+                </div>
+                <div class="flex items-center gap-2 mb-4">
+                    <input type="checkbox" name="enabled" id="enabled" checked class="checkbox">
+                    <label for="enabled" class="text-sm text-gray-700">Enable monitoring immediately</label>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Channel</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- Edit Channel Modal -->
+    <dialog id="edit-channel-modal" class="modal">
+        <div class="modal-box max-w-lg">
+            <div id="edit-channel-content">Loading...</div>
+            <div class="flex justify-end mt-4">
+                <button class="btn btn-secondary" onclick="this.closest('dialog').close()">Close</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        function toggleChannel(channelId, enabled) {
+            // This would call an API to update channel status
+            fetch(`/api/channels/${channelId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled })
+            }).then(() => {
+                // Update UI
+                const row = document.getElementById(`channel-${channelId}`);
+                const badge = row.querySelector('.status-badge');
+                badge.textContent = enabled ? 'Enabled' : 'Disabled';
+                badge.className = `status-badge ${enabled ? 'status-enabled' : 'status-disabled'}`;
+            });
+        }
+    </script>
+</body>
+</html>

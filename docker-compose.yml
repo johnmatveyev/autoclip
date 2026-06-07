@@ -1,0 +1,134 @@
+version: '3.8'
+
+services:
+  # Redis for job queue and scheduling
+  redis:
+    image: redis:7-alpine
+    container_name: autoclip-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+  # Main API service (optional, for web UI)
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autoclip-api
+    ports:
+      - "8000:8000"
+    environment:
+      - AUTOCLIP_CONFIG=/app/config.yaml
+      - REDIS_URL=redis://redis:6379/0
+      - PYTHONPATH=/app/src
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./config:/app/config:ro
+      - autoclip_storage:/app/storage
+      - autoclip_checkpoints:/app/checkpoints
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    command: ["autoclip", "api"]  # Requires web extra and API implementation
+
+  # Pipeline worker(s) - scale as needed
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autoclip-worker
+    environment:
+      - AUTOCLIP_CONFIG=/app/config.yaml
+      - REDIS_URL=redis://redis:6379/0
+      - PYTHONPATH=/app/src
+      - WORKER_ID=worker-${HOSTNAME}
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./config:/app/config:ro
+      - autoclip_storage:/app/storage
+      - autoclip_checkpoints:/app/checkpoints
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      replicas: 2  # Scale workers based on workload
+    command: ["autoclip", "worker", "--worker-id", "worker-${HOSTNAME}"]
+
+  # Channel scheduler - single instance
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autoclip-scheduler
+    environment:
+      - AUTOCLIP_CONFIG=/app/config.yaml
+      - REDIS_URL=redis://redis:6379/0
+      - PYTHONPATH=/app/src
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./config:/app/config:ro
+      - autoclip_storage:/app/storage
+      - autoclip_checkpoints:/app/checkpoints
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    command: ["autoclip", "run-scheduler"]
+
+  # Monitoring (optional)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: autoclip-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+    restart: unless-stopped
+    profiles:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: autoclip-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    profiles:
+      - monitoring
+
+volumes:
+  redis_data:
+  autoclip_storage:
+  autoclip_checkpoints:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  default:
+    name: autoclip-network

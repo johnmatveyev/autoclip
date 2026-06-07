@@ -1,0 +1,63 @@
+# Branding configuration
+# Watermarks, intros, outros, logo overlays
+
+watermark:
+  enabled: true
+  image_path: "./assets/watermark.png"  # Relative to project root
+  position: "bottom_right"  # top_left, top_right, bottom_left, bottom_right, center
+  opacity: 0.3
+  size_ratio: 0.08  # Relative to video width
+  margin_ratio: 0.02
+  # Platform-specific overrides
+  per_platform:
+    youtube_shorts:
+      enabled: true
+      position: "bottom_right"
+    tiktok:
+      enabled: false  # TikTok discourages watermarks
+    facebook_reels:
+      enabled: true
+      position: "bottom_left"
+
+intro:
+  enabled: false
+  video_path: "./assets/intro.mp4"
+  max_duration: 3  # seconds
+  fade_in: 0.5
+  fade_out: 0.5
+
+outro:
+  enabled: false
+  video_path: "./assets/outro.mp4"
+  max_duration: 5  # seconds
+  fade_in: 0.5
+  fade_out: 1.0
+  # Call-to-action overlay
+  cta:
+    enabled: true
+    text: "Follow for more!"
+    font_size_ratio: 0.05
+    color: "#FFFFFF"
+    background_color: "#000000"
+    background_opacity: 0.7
+
+logo_overlay:
+  enabled: false
+  image_path: "./assets/logo.png"
+  position: "top_left"
+  opacity: 0.8
+  size_ratio: 0.12
+  margin_ratio: 0.03
+  show_duration: 5  # seconds from start
+  fade_duration: 1.0
+
+# Color palette for dynamic elements
+palette:
+  primary: "#FF6B35"
+  secondary: "#004E89"
+  accent: "#FFD700"
+  background: "#000000"
+  text_primary: "#FFFFFF"
+  text_secondary: "#CCCCCC"
+  error: "#FF4444"
+  success: "#44FF44"

@@ -1,0 +1,121 @@
+# AutoClip Main Configuration
+# All values can be overridden via environment variables (e.g., AUTOCLIP_DOWNLOAD_DIR)
+
+app:
+  name: "autoclip"
+  version: "0.1.0"
+  debug: false
+  log_level: "INFO"
+  log_format: "json"  # json or console
+
+# Storage paths
+storage:
+  download_dir: "./data/downloads"
+  temp_dir: "./data/temp"
+  output_dir: "./data/output"
+  clips_dir: "./data/clips"
+  max_disk_usage_gb: 50
+
+# Pipeline settings
+pipeline:
+  # Stage 1: Ingest
+  ingest:
+    max_video_duration_seconds: 7200  # 2 hours max
+    preferred_quality: "bestvideo+bestaudio/best"
+    download_timeout: 300
+  
+  # Stage 2: Scene Detection & Scoring
+  scene_detection:
+    min_scene_duration: 1.5  # seconds
+    max_scene_duration: 120  # seconds
+    threshold: 27.0  # Content-aware threshold
+    min_scene_length: 15  # frames
+    # Scoring weights (must sum to 1.0)
+    scoring_weights:
+      visual: 0.35
+      audio: 0.25
+      text: 0.25
+      engagement: 0.15
+    min_viral_score: 0.45  # 0-1, clips below this are discarded
+  
+  # Stage 3: Smart Reframe (16:9 -> 9:16)
+  smart_reframe:
+    enabled: true
+    tracker: "mediapipe_yolo"  # mediapipe_yolo, mediapipe_only, center_only
+    smooth_factor: 0.15  # EMA smoothing (0-1, lower = smoother)
+    fallback_mode: "blur_padding"  # blur_padding, letterbox, crop_only
+    blur_strength: 30
+    max_crop_shift_per_frame: 0.05  # Max 5% frame width per frame
+  
+  # Stage 4: Clip Selection
+  clip_selection:
+    max_clips_per_video: 5
+    platform_durations:
+      youtube_shorts: 60
+      tiktok: 180
+      facebook_reels: 90
+    min_clip_duration: 15
+    max_clip_duration: 180
+    nms_iou_threshold: 0.3  # Non-maximum suppression
+    diversity_weight: 0.2
+  
+  # Stage 5: Caption Generation
+  captions:
+    enabled: true
+    whisper_model: "base"  # tiny, base, small, medium, large-v3
+    whisper_device: "auto"  # auto, cpu, cuda, mps
+    language: "auto"  # auto-detect or ISO code
+    word_level_timestamps: true
+    profanity_filter: true
+    # Styling per platform (see config/styles/captions.yaml)
+  
+  # Stage 6: Upload
+  upload:
+    max_concurrent_uploads: 2
+    retry_attempts: 3
+    retry_backoff_base: 5  # seconds
+    youtube:
+      privacy_status: "public"  # public, unlisted, private
+      category_id: "22"  # People & Blogs
+      tags: ["shorts", "viral", "clips"]
+    tiktok:
+      privacy_level: "PUBLIC_TO_EVERYONE"  # PUBLIC_TO_EVERYONE, MUTUAL_FOLLOW_FRIENDS, FOLLOWER_OF_CREATOR, SELF_ONLY
+      disable_duet: false
+      disable_stitch: false
+    facebook:
+      page_id: ""  # Required - set in environment
+      instagram_business_account_id: ""  # Required for Reels
+
+# Queue/Worker settings
+queue:
+  redis_url: "redis://localhost:6379/0"
+  job_timeout: 3600  # 1 hour per job
+  result_ttl: 86400  # 24 hours
+  worker_concurrency: 2
+  scheduled_job_cleanup_hours: 24
+
+# Database
+database:
+  url: "postgresql://autoclip:autoclip@localhost:5432/autoclip"
+  pool_size: 5
+  max_overflow: 10
+
+# API Server
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 1
+  cors_origins: ["http://localhost:3000", "http://localhost:5173"]
+  rate_limit: "100/minute"
+
+# Scheduler
+scheduler:
+  enabled: true
+  check_interval_minutes: 15
+  channels_file: "./config/channels.yaml"
+  max_videos_per_channel_per_run: 3
+
+# Monitoring
+monitoring:
+  prometheus_port: 9090
+  health_check_interval: 30

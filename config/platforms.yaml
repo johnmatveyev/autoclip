@@ -1,0 +1,93 @@
+# Platform-specific API configuration
+# Credentials should be set via environment variables
+
+youtube:
+  api_version: "v3"
+  base_url: "https://www.googleapis.com/youtube/v3"
+  auth:
+    type: "oauth2"
+    scopes:
+      - "https://www.googleapis.com/auth/youtube.upload"
+      - "https://www.googleapis.com/auth/youtube"
+      - "https://www.googleapis.com/auth/youtube.force-ssl"
+    token_url: "https://oauth2.googleapis.com/token"
+    auth_url: "https://accounts.google.com/o/oauth2/v2/auth"
+  limits:
+    daily_upload_quota: 1600  # units (1 upload = ~1600 units)
+    max_file_size_mb: 256
+    max_duration_seconds: 60  # Shorts limit
+    supported_formats: ["mp4", "mov"]
+    recommended_codec: "h264"
+    recommended_audio: "aac"
+  upload:
+    resumable_chunk_size_mb: 10
+    notify_subscribers: false
+    made_for_kids: false
+    self_declared_made_for_kids: false
+
+tiktok:
+  api_version: "v2"
+  base_url: "https://open.tiktokapis.com/v2"
+  auth:
+    type: "oauth2"
+    scopes:
+      - "video.upload"
+      - "video.publish"
+      - "user.info.basic"
+    token_url: "https://open.tiktokapis.com/v2/oauth/token/"
+    auth_url: "https://www.tiktok.com/v2/auth/authorize/"
+  limits:
+    daily_post_quota: 1000
+    max_file_size_mb: 500
+    max_duration_seconds: 180
+    min_duration_seconds: 3
+    supported_formats: ["mp4", "mov", "mpeg", "3gp", "webm"]
+    recommended_codec: "h264"
+    recommended_audio: "aac"
+    aspect_ratio: "9:16"
+    min_resolution: "720x1280"
+    max_resolution: "1080x1920"
+  upload:
+    # TikTok uses a 2-step process: create upload URL, then POST video
+    chunk_upload: true
+
+facebook:
+  api_version: "v20.0"
+  base_url: "https://graph.facebook.com"
+  auth:
+    type: "oauth2"
+    scopes:
+      - "pages_show_list"
+      - "pages_read_engagement"
+      - "instagram_basic"
+      - "instagram_content_publish"
+      - "business_management"
+    token_url: "https://graph.facebook.com/v20.0/oauth/access_token"
+  limits:
+    daily_post_quota: 200
+    max_file_size_mb: 4000
+    max_duration_seconds: 90  # Reels limit
+    min_duration_seconds: 3
+    supported_formats: ["mp4", "mov"]
+    recommended_codec: "h264"
+    recommended_audio: "aac"
+    aspect_ratio: "9:16"
+    min_resolution: "720x1280"
+    max_resolution: "1080x1920"
+  upload:
+    # Facebook Reels require Instagram Business account connected to Page
+    publish_type: "reels"  # reels, feed_video
+    thumb_offset_seconds: 1
+
+# Common video specifications for 9:16 vertical
+vertical_video_spec:
+  aspect_ratio: "9:16"
+  target_resolution: "1080x1920"
+  min_resolution: "720x1280"
+  fps: 30
+  video_codec: "libx264"
+  video_preset: "fast"
+  video_crf: 20
+  audio_codec: "aac"
+  audio_bitrate: "128k"
+  audio_sample_rate: 44100

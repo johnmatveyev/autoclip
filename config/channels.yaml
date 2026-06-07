@@ -1,0 +1,44 @@
+# AutoClip Channel Monitoring Configuration
+# Add channels to automatically monitor for new videos
+
+channels:
+  # Example channel configurations
+  - channel_id: "UC_x5XG1OV2P6uZZ5FSM9Ttw"  # Google Developers
+    channel_name: "GoogleDevelopers"
+    channel_url: ""
+    enabled: false
+    max_videos_per_run: 3
+    min_duration_seconds: 60
+    max_duration_seconds: 600
+    target_platforms:
+      - "youtube_shorts"
+      - "tiktok"
+    priority: 100
+    custom_tags: ["tech", "tutorial", "google"]
+
+  - channel_id: "UCBJycsmduvYEL83R_U4JriQ"  # Marques Brownlee
+    channel_name: "MKBHD"
+    channel_url: ""
+    enabled: false
+    max_videos_per_run: 2
+    min_duration_seconds: 120
+    max_duration_seconds: 900
+    target_platforms:
+      - "youtube_shorts"
+    priority: 50
+    custom_tags: ["tech", "review", "smartphone"]
+
+  # Add your channels here:
+  # - channel_id: "YOUR_CHANNEL_ID"
+  #   channel_name: "ChannelName"
+  #   channel_url: "https://www.youtube.com/@ChannelHandle"
+  #   enabled: true
+  #   max_videos_per_run: 3
+  #   min_duration_seconds: 60
+  #   max_duration_seconds: 600
+  #   target_platforms:
+  #     - "youtube_shorts"
+  #     - "tiktok"
+  #     - "facebook_reels"
+  #   priority: 100
+  #   custom_tags: ["your", "tags", "here"]

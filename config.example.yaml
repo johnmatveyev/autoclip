@@ -1,0 +1,97 @@
+# AutoClip Configuration
+# Copy this to config.yaml and customize for your environment
+
+app:
+  name: "autoclip"
+  version: "0.1.0"
+  debug: false
+  log_level: "INFO"
+  log_format: "console"
+
+storage:
+  base_dir: "~/autoclip"
+  download_dir: "~/autoclip/downloads"
+  output_dir: "~/autoclip/output"
+  temp_dir: "~/autoclip/temp"
+  max_disk_usage_gb: 50
+  cleanup_after_days: 7
+
+pipeline:
+  ingest:
+    preferred_quality: "best[height<=1080]"
+    max_video_duration_seconds: 1800
+    download_timeout: 300
+
+  scene_detection:
+    threshold: 0.3
+    min_scene_duration: 3.0
+    max_scene_duration: 120.0
+    min_viral_score: 0.3
+    scoring_weights:
+      visual: 0.3
+      audio: 0.25
+      text: 0.15
+      engagement: 0.3
+
+  smart_reframe:
+    enabled: true
+    tracker: "face"  # face, yolo, center
+    smooth_factor: 0.3
+    fallback_mode: "center_crop"
+
+  clip_selection:
+    max_clips_per_video: 5
+    min_clip_duration: 10.0
+    platform_durations:
+      youtube_shorts: 60
+      tiktok: 60
+      facebook_reels: 90
+    nms_iou_threshold: 0.3
+
+  captions:
+    enabled: true
+    whisper_model: "base"  # tiny, base, small, medium, large
+    whisper_device: "auto"  # auto, cpu, cuda, mps
+    language: "auto"
+    word_level_timestamps: true
+    profanity_filter: true
+
+  upload:
+    max_concurrent_uploads: 2
+    youtube:
+      privacy_status: "public"  # public, private, unlisted
+      category_id: "24"  # Entertainment
+      tags: ["shorts", "viral", "clips", "autoclip"]
+    facebook:
+      page_id: ""
+
+branding:
+  watermark:
+    enabled: false
+    image_path: ""
+    position: "bottom_right"  # bottom_right, bottom_left, top_right, top_left, center
+    opacity: 0.8
+    scale: 0.15
+  intro_video: ""
+  outro_video: ""
+
+queue:
+  redis_url: "redis://localhost:6379/0"
+  pool_size: 5
+  max_overflow: 10
+  name: "pipeline_jobs"
+
+scheduler:
+  enabled: true
+  check_interval_minutes: 15
+  channels_file: "./config/channels.yaml"
+  max_videos_per_channel_per_run: 3
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+
+monitoring:
+  prometheus_port: 9090
+  health_check_interval: 30
